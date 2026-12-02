@@ -1,0 +1,49 @@
+table Sheet1
+	lineageTag: ea25ac2f-e225-4ed8-a9f3-2628b5f1c343
+
+	column 'Test Column_1'
+		dataType: string
+		lineageTag: 40bdfa2b-478a-45ee-81ec-acac6bd88326
+		summarizeBy: none
+		sourceColumn: Test Column_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Test Column_2'
+		dataType: string
+		lineageTag: 68320ec8-4f07-4fc3-8f8e-8e8ae099b9cc
+		summarizeBy: none
+		sourceColumn: Test Column_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Test Column_3'
+		dataType: string
+		lineageTag: ee5bb954-49d8-41d5-bcf0-f316945218f3
+		summarizeBy: none
+		sourceColumn: Test Column_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Test Column_4'
+		dataType: string
+		lineageTag: 67df17ca-307d-41a2-86de-f07eab387430
+		summarizeBy: none
+		sourceColumn: Test Column_4
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sheet1 = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("C:\Users\tawolf\Documents\TestDataForPromotionPOC.xlsx"), null, true),
+				    Sheet1_Sheet = Source{[Item="Sheet1",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(Sheet1_Sheet, [PromoteAllScalars=true])
+				in
+				    #"Promoted Headers"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+
