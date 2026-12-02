@@ -8,6 +8,10 @@ import pytest
 TEMPLATE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TEMPLATE_ROOT / "scripts"))
 
+# Frozen copy of the sample config, units and CODEOWNERS. Tests use it instead of the live
+# config/ and src/ folders, so adding real reports or workspace IDs does not break them.
+SAMPLE_ROOT = Path(__file__).resolve().parent / "fixtures" / "sample-repo"
+
 from pbi_promote.config import load_config  # noqa: E402
 
 
@@ -19,13 +23,13 @@ def git(repo: Path, *args: str) -> str:
 
 
 @pytest.fixture
-def template_root() -> Path:
-    return TEMPLATE_ROOT
+def sample_root() -> Path:
+    return SAMPLE_ROOT
 
 
 @pytest.fixture
 def config():
-    return load_config(TEMPLATE_ROOT / "config")
+    return load_config(SAMPLE_ROOT / "config")
 
 
 @pytest.fixture
@@ -34,9 +38,9 @@ def repo(tmp_path: Path) -> Path:
     root = tmp_path / "repo"
     root.mkdir()
     for name in ("config", "src"):
-        shutil.copytree(TEMPLATE_ROOT / name, root / name)
+        shutil.copytree(SAMPLE_ROOT / name, root / name)
     (root / ".github").mkdir()
-    shutil.copy2(TEMPLATE_ROOT / ".github" / "CODEOWNERS", root / ".github" / "CODEOWNERS")
+    shutil.copy2(SAMPLE_ROOT / ".github" / "CODEOWNERS", root / ".github" / "CODEOWNERS")
     (root / "README.md").write_text("test repo\n", encoding="utf-8")
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.email", "test@example.com")

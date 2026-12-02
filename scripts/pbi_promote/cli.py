@@ -178,7 +178,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--base")
     p.add_argument("--head")
     p.add_argument("--diff-mode", choices=["two-dot", "three-dot"], default="two-dot")
-    p.add_argument("--units", help="Explicit selection, e.g. 'finance-analytics/claims-summary, csam-analytics/*'.")
+    p.add_argument("--units", help="Explicit selection, e.g. 'data-visualization/claims-summary, data-science/*'.")
     p.add_argument("--env", action="append", choices=ENVIRONMENTS, help="Environment(s) the plan will deploy to.")
     p.add_argument("--allow-placeholder", action="store_true", help="Accept placeholder workspace IDs (dry runs).")
     p.add_argument("--enforce-team-limit", action="store_true")

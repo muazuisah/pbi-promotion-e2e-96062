@@ -1,22 +1,22 @@
 {
   "$comment": "One entry per team. The key must equal the folder name under src/. Replace the placeholder workspace GUIDs (all zeros) with the real dev, test and prod workspace IDs before the first live deployment; deployments refuse placeholder IDs unless they are dry runs.",
   "teams": {
-    "csam-analytics": {
-      "displayName": "CSAM Analytics",
-      "reviewers": "@ORG/csam-analytics-reviewers",
+    "data-science": {
+      "displayName": "Data Science",
+      "reviewers": "@ORG/data-science-reviewers",
       "workspaces": {
         "dev": "00000000-0000-0000-0000-000000000000",
         "test": "00000000-0000-0000-0000-000000000000",
         "prod": "00000000-0000-0000-0000-000000000000"
       }
     },
-    "finance-analytics": {
-      "displayName": "Finance Analytics",
-      "reviewers": "@ORG/finance-analytics-reviewers",
+    "data-visualization": {
+      "displayName": "Data Visualization",
+      "reviewers": "@ORG/data-visualization-reviewers",
       "workspaces": {
         "dev": "00000000-0000-0000-0000-000000000000",
-        "test": "00000000-0000-0000-0000-000000000000",
-        "prod": "00000000-0000-0000-0000-000000000000"
+        "test": "b0864ca0-e2d4-4b0d-9fc8-699189f776d3",
+        "prod": "20b3857f-cca5-441f-b78c-99e574c4dccc"
       }
     }
   }

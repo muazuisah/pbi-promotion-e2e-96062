@@ -106,6 +106,57 @@ def stage_units(repo_root: Path, units: list[str], dest: Path, src_root: str, fo
     return labels
 
 
+def staged_display_names(staging: Path) -> set[str]:
+    """Item display names fabric-cicd will see in the staged folder (read from each .platform file)."""
+    names: set[str] = set()
+    for platform in staging.rglob(".platform"):
+        try:
+            name = json.loads(platform.read_text(encoding="utf-8-sig"))["metadata"]["displayName"]
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if isinstance(name, str):
+            names.add(name)
+    return names
+
+
+def prune_parameter_file(parameter_file: Path, present: set[str], dest: Path) -> Path | None:
+    """Write a copy of parameter_file without item_name filters for items that are not being deployed.
+
+    fabric-cicd logs '[error] Item name ... not found' and skips the whole entry during validation when an
+    item_name filter names an item outside the deploy. With selective deploys that is the normal case, so
+    the names are trimmed to the items present and entries left with no names are dropped. Returns None
+    when nothing remains.
+    """
+    import yaml
+
+    data = yaml.safe_load(parameter_file.read_text(encoding="utf-8")) or {}
+    if not isinstance(data, dict):
+        return parameter_file
+    pruned: dict = {}
+    for key, entries in data.items():
+        if not isinstance(entries, list):
+            pruned[key] = entries
+            continue
+        kept = []
+        for entry in entries:
+            names = entry.get("item_name") if isinstance(entry, dict) else None
+            if names is None:
+                kept.append(entry)
+                continue
+            wanted = [names] if isinstance(names, str) else list(names)
+            matched = [n for n in wanted if n in present]
+            if not matched:
+                log.info("parameter.yml %s entry for %s skipped: not in this deploy.", key, wanted)
+                continue
+            kept.append({**entry, "item_name": matched[0] if isinstance(names, str) else matched})
+        if kept:
+            pruned[key] = kept
+    if not pruned:
+        return None
+    dest.write_text(yaml.safe_dump(pruned, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    return dest
+
+
 def github_oidc_assertion() -> str:
     """Fetch a GitHub Actions OIDC token for Entra ID workload identity federation."""
     url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"]
@@ -227,17 +278,23 @@ def deploy(
             team = config.team(team_key)
             result.workspace_id = team.workspace_id(environment, allow_placeholder=dry_run)
             with tempfile.TemporaryDirectory(prefix=f"pbi-{team_key}-") as tmp:
-                staging = Path(tmp)
+                staging = Path(tmp) / "items"
+                staging.mkdir()
                 result.items = stage_units(
                     repo_root, team_units, staging, config.governance.src_root, config.governance.workspace_folder_mode
                 )
+                team_parameter_file = parameter_file
+                if parameter_file is not None:
+                    team_parameter_file = prune_parameter_file(
+                        parameter_file, staged_display_names(staging), Path(tmp) / parameter_file.name
+                    )
                 log.info("Deploying %s to %s workspace %s: %s", team_key, environment, result.workspace_id, result.items)
                 publish(
                     workspace_id=result.workspace_id,
                     environment=environment,
                     repository_directory=staging,
                     item_types=list(config.governance.item_types),
-                    parameter_file=parameter_file,
+                    parameter_file=team_parameter_file,
                     folder_mode=config.governance.workspace_folder_mode,
                 )
             result.status = "dry-run" if dry_run else "succeeded"

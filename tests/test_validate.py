@@ -5,7 +5,7 @@ import pytest
 
 from pbi_promote.validate import validate_repository
 
-CLAIMS = "src/finance-analytics/claims-summary"
+CLAIMS = "src/data-visualization/claims-summary"
 CLAIMS_REPORT = f"{CLAIMS}/Claims Summary.Report"
 CLAIMS_MODEL = f"{CLAIMS}/Claims Summary.SemanticModel"
 
@@ -47,7 +47,7 @@ def test_logical_id_must_be_real_guid(repo, config, logical_id):
 
 def test_duplicate_logical_id_across_teams(repo, config):
     claims = json.loads((repo / CLAIMS_MODEL / ".platform").read_text(encoding="utf-8"))
-    other = repo / "src/csam-analytics/member-engagement/Member Engagement.SemanticModel/.platform"
+    other = repo / "src/data-science/member-engagement/Member Engagement.SemanticModel/.platform"
     _edit_json(other, lambda d: d["config"].update(logicalId=claims["config"]["logicalId"]))
     findings, _ = validate_repository(repo, config)
     assert any("is also used by" in m for m in _messages(findings))
@@ -55,7 +55,7 @@ def test_duplicate_logical_id_across_teams(repo, config):
 
 def test_duplicate_display_name_within_team(repo, config):
     src = repo / CLAIMS
-    dst = repo / "src/finance-analytics/claims-copy"
+    dst = repo / "src/data-visualization/claims-copy"
     shutil.copytree(src, dst)
     for p in dst.glob("*/.platform"):
         _edit_json(p, lambda d: d["config"].update(logicalId="12345678-1234-1234-1234-123456789abc" if "Report" in
@@ -113,8 +113,8 @@ def test_invalid_json_is_reported(repo, config):
 
 
 def test_empty_unit_and_bad_unit_name(repo, config):
-    (repo / "src/finance-analytics/Empty_Unit").mkdir()
-    (repo / "src/finance-analytics/Empty_Unit/notes.txt").write_text("x", encoding="utf-8")
+    (repo / "src/data-visualization/Empty_Unit").mkdir()
+    (repo / "src/data-visualization/Empty_Unit/notes.txt").write_text("x", encoding="utf-8")
     findings, _ = validate_repository(repo, config)
     msgs = _messages(findings)
     assert any("lowercase letters" in m for m in msgs)
@@ -129,23 +129,23 @@ def test_unregistered_team_folder(repo, config):
 
 def test_codeowners_must_cover_every_team(repo, config):
     co = repo / ".github/CODEOWNERS"
-    co.write_text("\n".join(l for l in co.read_text().splitlines() if "finance" not in l), encoding="utf-8")
+    co.write_text("\n".join(l for l in co.read_text().splitlines() if "data-visualization" not in l), encoding="utf-8")
     findings, _ = validate_repository(repo, config, codeowners=co)
-    assert any("no rule for /src/finance-analytics/" in m for m in _messages(findings))
+    assert any("no rule for /src/data-visualization/" in m for m in _messages(findings))
 
 
 def test_codeowners_must_name_configured_reviewers(repo, config):
     co = repo / ".github/CODEOWNERS"
-    co.write_text(co.read_text().replace("@ORG/finance-analytics-reviewers", "@ORG/someone-else"), encoding="utf-8")
+    co.write_text(co.read_text().replace("@ORG/data-visualization-reviewers", "@ORG/someone-else"), encoding="utf-8")
     findings, _ = validate_repository(repo, config, codeowners=co)
-    assert any("does not list @ORG/finance-analytics-reviewers" in m for m in _messages(findings))
+    assert any("does not list @ORG/data-visualization-reviewers" in m for m in _messages(findings))
 
 
 def test_scoped_validation_ignores_other_teams(repo, config):
     """A broken unit in one team must not block another team's pull request."""
-    (repo / "src/csam-analytics/member-engagement/Member Engagement.Report/definition.pbir").write_text("{", "utf-8")
+    (repo / "src/data-science/member-engagement/Member Engagement.Report/definition.pbir").write_text("{", "utf-8")
     findings, _ = validate_repository(
-        repo, config, units=["finance-analytics/claims-summary"], teams={"finance-analytics"}
+        repo, config, units=["data-visualization/claims-summary"], teams={"data-visualization"}
     )
     assert findings.ok
     findings, _ = validate_repository(repo, config)

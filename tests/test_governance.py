@@ -4,8 +4,8 @@ import pytest
 
 from pbi_promote.governance import check_branch, check_pull_request
 
-FIN = "src/finance-analytics/claims-summary/Claims Summary.Report/definition.pbir"
-CSAM = "src/csam-analytics/member-engagement/Member Engagement.Report/definition.pbir"
+FIN = "src/data-visualization/claims-summary/Claims Summary.Report/definition.pbir"
+DS = "src/data-science/member-engagement/Member Engagement.Report/definition.pbir"
 
 
 @pytest.mark.parametrize(
@@ -47,14 +47,14 @@ def test_work_item_is_reported(config):
 
 
 def test_cross_team_change_is_blocked(config):
-    result = check_pull_request([FIN, CSAM], "STRY0012345", "STRY0012345: both", config)
+    result = check_pull_request([FIN, DS], "STRY0012345", "STRY0012345: both", config)
     assert any("At most 1 team" in f.message for f in result.findings.errors)
 
 
 def test_cross_team_allowed_when_limit_raised(config):
     gov = dataclasses.replace(config.governance, max_teams_per_pull_request=2)
     cfg = dataclasses.replace(config, governance=gov)
-    assert check_pull_request([FIN, CSAM], "STRY0012345", "STRY0012345: both", cfg).findings.ok
+    assert check_pull_request([FIN, DS], "STRY0012345", "STRY0012345: both", cfg).findings.ok
 
 
 def test_mixing_platform_and_team_changes_is_blocked(config):

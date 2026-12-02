@@ -55,7 +55,7 @@ class FakeFabric:
         path = re.sub(r"^https://[^/]+", "", url)
         self.calls.append((method, path, body))
         if path == f"/v1/workspaces/{WS}" and method == "GET":
-            return self._ok({"id": WS, "displayName": "Finance [TEST]", "capacityId": "cap-1"})
+            return self._ok({"id": WS, "displayName": "Data Visualization [TEST]", "capacityId": "cap-1"})
         if not path.startswith(f"/v1/workspaces/{WS}/"):
             raise AssertionError(f"Call to unexpected workspace: {method} {path}")
         rest = path[len(f"/v1/workspaces/{WS}"):]
@@ -97,13 +97,13 @@ def fabric(monkeypatch, config):
 
 @pytest.fixture
 def finance_config(config):
-    team = config.teams["finance-analytics"]
-    teams = {**config.teams, "finance-analytics": dataclasses.replace(team, workspaces={**team.workspaces, "test": WS})}
+    team = config.teams["data-visualization"]
+    teams = {**config.teams, "data-visualization": dataclasses.replace(team, workspaces={**team.workspaces, "test": WS})}
     return dataclasses.replace(config, teams=teams)
 
 
 def test_selective_publish_through_real_fabric_cicd(repo, finance_config, fabric):
-    report = deploy(repo, finance_config, "test", ["finance-analytics/claims-summary"], commit="abc123")
+    report = deploy(repo, finance_config, "test", ["data-visualization/claims-summary"], commit="abc123")
     assert report.ok, report.to_json()
 
     writes = [(m, p, b) for m, p, b in fabric.calls if m != "GET"]
@@ -128,7 +128,7 @@ def test_selective_publish_through_real_fabric_cicd(repo, finance_config, fabric
 
 
 def test_other_units_of_the_team_are_not_sent(repo, finance_config, fabric):
-    deploy(repo, finance_config, "test", ["finance-analytics/claims-summary"])
+    deploy(repo, finance_config, "test", ["data-visualization/claims-summary"])
     names = {b.get("displayName") for m, _, b in fabric.calls if m == "POST" and isinstance(b, dict)}
     assert not any(n and n.startswith("Executive KPIs") for n in names)
     sent_paths = json.dumps([b for _, _, b in fabric.calls])
@@ -150,6 +150,14 @@ def test_unit_folder_mode_creates_folder(repo, finance_config, fabric):
         return original(method, url, body)
 
     fabric.handle = handle
-    report = deploy(repo, cfg, "test", ["finance-analytics/executive-kpis"])
+    report = deploy(repo, cfg, "test", ["data-visualization/executive-kpis"])
     assert report.ok, report.to_json()
     assert created_folders == ["executive-kpis"]
+
+def test_selective_publish_logs_no_item_name_errors(repo, finance_config, fabric, caplog):
+    caplog.set_level("INFO")
+    report = deploy(repo, finance_config, "test", ["data-visualization/claims-summary"])
+    assert report.ok, report.to_json()
+    noisy = [r.getMessage() for r in caplog.records if "not found in the repository" in r.getMessage()
+             or "will be skipped" in r.getMessage()]
+    assert noisy == []

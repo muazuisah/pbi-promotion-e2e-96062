@@ -15,5 +15,5 @@
 
 # Team folders: each team's designated reviewers approve their own reports.
 # Add one line per team when onboarding it (must match config/teams.json "reviewers").
-/src/csam-analytics/            @ORG/csam-analytics-reviewers
-/src/finance-analytics/         @ORG/finance-analytics-reviewers
+/src/data-science/          @ORG/data-science-reviewers
+/src/data-visualization/    @ORG/data-visualization-reviewers
