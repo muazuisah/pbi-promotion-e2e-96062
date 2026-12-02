@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "4a950057b7083408cd8c",
+  "position": {
+    "x": 9.3533909199575991,
+    "y": 0,
+    "z": 1,
+    "height": 1080.3166512551027,
+    "width": 1911.2095446446694,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sheet1"
+                    }
+                  },
+                  "Property": "Test Column_1"
+                }
+              },
+              "queryRef": "Sheet1.Test Column_1",
+              "nativeQueryRef": "Test Column_1"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sheet1"
+                    }
+                  },
+                  "Property": "Test Column_2"
+                }
+              },
+              "queryRef": "Sheet1.Test Column_2",
+              "nativeQueryRef": "Test Column_2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sheet1"
+                    }
+                  },
+                  "Property": "Test Column_3"
+                }
+              },
+              "queryRef": "Sheet1.Test Column_3",
+              "nativeQueryRef": "Test Column_3"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Sheet1"
+                    }
+                  },
+                  "Property": "Test Column_4"
+                }
+              },
+              "queryRef": "Sheet1.Test Column_4",
+              "nativeQueryRef": "Test Column_4"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

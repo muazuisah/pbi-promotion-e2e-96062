@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Test Report for Power BI Deployment POC"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d60b430a-6fe9-45f6-960b-10687023715d"
+  }
+}
