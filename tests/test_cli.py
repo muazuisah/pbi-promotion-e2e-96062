@@ -209,7 +209,8 @@ def test_summary_with_emoji_on_legacy_console(tmp_path):
     shutil.copytree(TEMPLATE_ROOT / "config", tmp_path / "config")
     (tmp_path / "src").mkdir()
     env = {**os.environ, "PYTHONPATH": str(TEMPLATE_ROOT / "scripts"), "PYTHONIOENCODING": "cp1252"}
-    env.pop("GITHUB_ACTIONS", None)
+    for var in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT"):
+        env.pop(var, None)
     result = subprocess.run(
         [sys.executable, "-m", "pbi_promote", "validate-repo", "--repo-root", str(tmp_path),
          "--config-root", str(tmp_path / "config")],
