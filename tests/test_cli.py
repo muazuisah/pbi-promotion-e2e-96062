@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -202,3 +203,17 @@ def test_module_entry_point():
     )
     assert result.returncode == 1
     assert "STRY" in result.stdout + result.stderr
+
+
+def test_summary_with_emoji_on_legacy_console(tmp_path):
+    shutil.copytree(TEMPLATE_ROOT / "config", tmp_path / "config")
+    (tmp_path / "src").mkdir()
+    env = {**os.environ, "PYTHONPATH": str(TEMPLATE_ROOT / "scripts"), "PYTHONIOENCODING": "cp1252"}
+    env.pop("GITHUB_ACTIONS", None)
+    result = subprocess.run(
+        [sys.executable, "-m", "pbi_promote", "validate-repo", "--repo-root", str(tmp_path),
+         "--config-root", str(tmp_path / "config")],
+        capture_output=True, encoding="utf-8", env=env,
+    )
+    assert result.returncode != 2, result.stdout + result.stderr
+    assert "⚠️" in result.stdout

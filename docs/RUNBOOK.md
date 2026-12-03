@@ -129,6 +129,8 @@ Fabric tenant settings that must be enabled for the SPs, ideally scoped to a sec
 
 ## 5. Implementation checklist
 
+> For copy-paste commands for every step, using the `deployment-poc` test report as the first deployment, see the **[Customer onboarding guide](CUSTOMER-ONBOARDING.md)**. This section is the summary checklist.
+
 The steps are in order. Steps 1–3 can be done in parallel by different people.
 
 **1. GitHub (org admin)**
@@ -145,7 +147,7 @@ The steps are in order. Steps 1–3 can be done in parallel by different people.
 **3. Entra ID (app registration owner)**
 - [ ] For each environment, run:
   ```powershell
-  ./scripts/setup/New-FederatedCredential.ps1 -Repository abcbs/powerbi-reports -Environment prod -ClientId <prod-sp-app-id>
+  ./scripts/setup/New-FederatedCredential.ps1 -Repository abcbs/powerbi-reports -Environment prod -ClientId <prod-sp-app-id>   # add -ImmutableSubject if the org uses immutable OIDC subjects
   ```
 
 **4. Configure the repository** (platform admin, `gh` signed in as a repo admin)
@@ -243,7 +245,7 @@ Security baseline used throughout:
 
 | Test | Result |
 |---|---|
-| Unit and integration tests (`pytest`, 141 tests) on Windows and on Linux in GitHub Actions | All pass |
+| Unit and integration tests (`pytest`, 146 tests) on Windows and on Linux in GitHub Actions | All pass |
 | fabric-cicd 1.4.0 publish path against a fake Fabric REST API | Only the selected unit is sent. The model is updated before the report is created. The report is rebound to the deployed model ID. `parameter.yml` values are applied. Nothing is deleted, and admin folders are preserved. |
 | actionlint 1.7.12 on all workflows | Clean |
 | End-to-end on a temporary private GitHub repository, in dry-run mode | See below |
@@ -264,7 +266,13 @@ End-to-end scenarios on GitHub:
 | Setup script, run twice | Idempotent. On the Free plan it reports that rulesets and prod reviewers need a paid plan. |
 | Dependabot PRs | Pass validation (exempt branch), and Platform CI runs |
 
-**Not yet tested:** a live publish into real Fabric workspaces with the ABCBS service principals. This needs the workspace GUIDs, SP access and the tenant setting, and is the first goal of the working session (checklist step 6).
+**Live publish (completed in the Microsoft sandbox):**
+- **What was published:** the `data-visualization/deployment-poc` test report, converted from a `.pbix` to PBIP. Both the report and the semantic model were published.
+- **Target workspaces:** `fabrictestws` (test), then `fabricprodws` (prod) after approval.
+- **Identity:** one service principal (`svc-pbi-deploy`) signed in through OIDC, with an immutable-subject federated credential. No secret was used.
+- **Path:** PR #9, then deploy run 46789662047.
+- **Customer environment:** still to be done, using the [Customer onboarding guide](CUSTOMER-ONBOARDING.md).
+- **Template config:** the workspace GUIDs in `config/teams.json` were reset to placeholders afterwards.
 
 ## 9. Known limitations and Phase 2
 

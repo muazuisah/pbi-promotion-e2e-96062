@@ -202,7 +202,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _use_utf8_console() -> None:
+    # Summaries contain emoji; a Windows console defaults to a legacy code page and would raise.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (stream.encoding or "").lower().replace("-", "") != "utf8":
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _use_utf8_console()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     args = build_parser().parse_args(argv)
     try:

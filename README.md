@@ -2,6 +2,7 @@
 
 This template uses one repository for all Power BI teams. GitHub Actions promotes **only the reports and semantic models that changed** from each team's dev workspace to test (UAT) and then to prod, using [fabric-cicd](https://microsoft.github.io/fabric-cicd/).
 
+- **[Customer onboarding guide](docs/CUSTOMER-ONBOARDING.md)**: step by step from an empty org to a live test + prod deploy of the included test report. **Start here.**
 - **[Runbook](docs/RUNBOOK.md)**: decisions, setup checklist, admin procedures and test evidence.
 - **[Developer guide](docs/developer-guide.md)**: how report developers make a change.
 
@@ -17,7 +18,7 @@ docs/               Runbook and developer guide                                 
 src/<team>/<unit>/  Power BI projects (.pbip): one report + model, or a report group (teams)
 ```
 
-The units in `src/` are **samples**, and the workspace GUIDs in `config/teams.json` are placeholders. Replace both before going live. See runbook §5.
+The units in `src/` are **samples**, and the workspace GUIDs in `config/teams.json` are placeholders. Replace both before going live. `src/data-visualization/deployment-poc/` is a small test report for the first deploy. See the [onboarding guide](docs/CUSTOMER-ONBOARDING.md).
 
 ## Run locally
 
